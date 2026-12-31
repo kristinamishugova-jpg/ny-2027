@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Deploy 2027 ❤️</title>
+  <style>
+    :root {
+      --bg: #0b0d17;
+      --card: rgba(18, 22, 38, 0.88);
+      --pink: #ff5e8e;
+      --cyan: #4deeea;
+      --green: #50fa7b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top right, #2a1829, #0b0d17 55%, #091722 100%);
+      color: var(--text);
+      font-family: 'Fira Code', 'Consolas', 'Courier New', monospace;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-x: hidden;
+    }
+
+    canvas#snow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 600px;
+    }
+
+    .terminal {
+      background: var(--card);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), 0 0 30px rgba(255, 94, 142, 0.15);
+      overflow: hidden;
+    }
+
+    .term-header {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .dot.red { background: #ff5f56; }
+    .dot.yellow { background: #ffbd2e; }
+    .dot.green { background: #27c93f; }
+
+    .term-title {
+      margin-left: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .term-body {
+      padding: 20px;
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .log-line {
+      margin-bottom: 8px;
+      opacity: 0;
+      transform: translateY(4px);
+      animation: fadeUp 0.35s forwards;
+    }
+
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .cmd { color: var(--cyan); }
+    .ok { color: var(--green); }
+    .warn { color: #ffbd2e; }
+    .err { color: var(--pink); }
+
+    .btn-wrap {
+      margin-top: 22px;
+      text-align: center;
+      display: none;
+    }
+
+    .btn {
+      background: linear-gradient(135deg, var(--pink), #ff8a5b);
+      color: #fff;
+      border: none;
+      padding: 14px 24px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: bold;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 0 25px rgba(255, 94, 142, 0.45);
+      transition: transform 0.2s, box-shadow 0.2s;
+      width: 100%;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 35px rgba(255, 94, 142, 0.7);
+    }
+
+    .btn-secondary {
+      background: rgba(77, 238, 234, 0.12);
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      padding: 12px 16px;
+      font-family: inherit;
+      font-size: 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 16px;
+      width: 100%;
+      transition: 0.2s;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(77, 238, 234, 0.22);
+    }
+
+    .reveal {
+      display: none;
+      animation: fadeUp 0.7s forwards;
+    }
+
+    .plane-track {
+      position: relative;
+      height: 28px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .plane {
+      position: absolute;
+      left: -40px;
+      font-size: 20px;
+      animation: fly 4.5s linear infinite;
+    }
+
+    @keyframes fly {
+      0% { left: -40px; transform: translateY(4px); }
+      50% { transform: translateY(-4px); }
+      100% { left: 105%; transform: translateY(2px); }
+    }
+
+    .photo-box {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 94, 142, 0.5);
+      box-shadow: 0 0 30px rgba(77, 238, 234, 0.25);
+      margin-bottom: 18px;
+      background: #111;
+      text-align: center;
+    }
+
+    .photo-box img {
+      width: 100%;
+      max-height: 440px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-fallback {
+      padding: 36px 16px;
+      color: var(--muted);
+      font-size: 13px;
+      display: none;
+    }
+
+    .message {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 15.5px;
+      line-height: 1.6;
+      color: #e2e8f0;
+    }
+
+    .message h2 {
+      font-family: 'Fira Code', monospace;
+      color: var(--pink);
+      font-size: 19px;
+      margin-bottom: 12px;
+    }
+
+    .message p {
+      margin-bottom: 10px;
+    }
+
+    .quote {
+      border-left: 3px solid var(--cyan);
+      padding-left: 12px;
+      color: #bae6fd;
+      font-style: italic;
+      margin: 14px 0;
+    }
+
+    .prediction-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 8px;
+      background: rgba(80, 250, 123, 0.08);
+      border: 1px dashed rgba(80, 250, 123, 0.4);
+      color: var(--green);
+      font-size: 13px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="snow"></canvas>
+
+<div class="container">
+  <div class="terminal">
+    <div class="term-header">
+      <div class="dot red"></div>
+      <div class="dot yellow"></div>
+      <div class="dot green"></div>
+      <div class="term-title">love@our-story: ~/new-year-2027</div>
+    </div>
+
+    <div class="term-body">
+      <div id="logs"></div>
+
+      <div class="btn-wrap" id="deployBtnWrap">
+        <button class="btn" onclick="launchGift()">🚀 git push origin 2027 --force</button>
+      </div>
+
+      <div class="reveal" id="revealBlock">
+        <div class="plane-track">
+          <div class="plane">✈️</div>
+        </div>
+
+        <div class="photo-box">
+          <img src="IMG_8980.jpeg" alt="Мы" onerror="this.style.display='none'; document.getElementById('fallback').style.display='block';" />
+          <div class="photo-fallback" id="fallback">
+            [Картинка не подгрузилась: проверь имя файла IMG_8980.jpeg]
+          </div>
+        </div>
+
+        <div class="message">
+          <h2>// С Новым 2027 годом, любимый! ❤️</h2>
+          <p>
+            Наш 2026-й успешно закоммичен в историю, а впереди — целый новый год, полный приключений, крутых идей, тёплых ночей и исполнения желаний!
+          </p>
+          <div class="quote">
+            «Самолёты всегда летят туда, где лучше. Самолёты — символы перемен, и эти перемены обязательно принесут счастье».
+          </div>
+          <p>
+            Пусть в кино бывают драмы, но в нашей системе стоит вечный catch-блок на любые грустные моменты: <code>HeartBreakException</code> здесь никогда не сработает.
+          </p>
+          <p>
+            Желаю тебе в новом году море энергии, драйва, как на том байке за спиной, проектов без багов, огромного счастья и чтобы все твои мечты легко сбывались. Спасибо, что ты моя опора и самый любимый человек. Летим в 2027-й вместе! 🏍️✨
+          </p>
+
+          <button class="btn-secondary" onclick="showPrediction()">🎲 Вытянуть предсказание на 2027 год</button>
+          <div class="prediction-box" id="predictionBox"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const lines = [
+    '<span class="cmd">$ git checkout -b future/2027</span>',
+    '<span class="ok">[OK]</span> Инициализация новогоднего настроения...',
+    '<span class="ok">[OK]</span> Проверка совместимости: 100% (идеальный мэтч ❤️)',
+    '<span class="warn">[LOAD]</span> Загрузка планов на 2027: счастье, драйв, уют и мечты...',
+    '<span class="err">[SHIELD]</span> Перехват HeartBreakException... Заблокировано! Моё сердце с тобой в безопасности.',
+    '<span class="ok">[OK]</span> Самолёт к переменам и новым вершинам заправлен ✈️',
+    '<span class="cmd">$ Готово к деплою 2027 года. Запустить?</span>'
+  ];
+
+  const logsContainer = document.getElementById('logs');
+  const deployBtnWrap = document.getElementById('deployBtnWrap');
+
+  lines.forEach((html, i) => {
+    setTimeout(() => {
+      const div = document.createElement('div');
+      div.className = 'log-line';
+      div.innerHTML = html;
+      logsContainer.appendChild(div);
+      if (i === lines.length - 1) {
+        setTimeout(() => {
+          deployBtnWrap.style.display = 'block';
+        }, 400);
+      }
+    }, i * 650);
+  });
+
+  function launchGift() {
+    logsContainer.style.display = 'none';
+    deployBtnWrap.style.display = 'none';
+    document.getElementById('revealBlock').style.display = 'block';
+    burstSnow();
+  }
+
+  const predictions = [
+    'В 2027-м весь твой код будет собираться с первого раза, а баги обойдут стороной! 💻✨',
+    'Этот год принесёт нам море спонтанных поездок, крутых эмоций и поводов для улыбок! ✈️❤️',
+    'Твой уровень удачи в 2027-м: 999%. Загадай желание — оно уже в очереди на выполнение! 🚀',
+    'Никаких драм и разбитых сердец — только любовь, драйв и 100% аптайм нашего счастья! 🏍️🔥',
+    'В новом году тебя ждут крутые победы, крепкое здоровье и миллион обнимашек от меня! 🥂❤️'
+  ];
+
+  function showPrediction() {
+    const box = document.getElementById('predictionBox');
+    const text = predictions[Math.floor(Math.random() * predictions.length)];
+    box.textContent = '> ' + text;
+    box.style.display = 'block';
+  }
+
+  const canvas = document.getElementById('snow');
+  const ctx = canvas.getContext('2d');
+  let width, height, flakes = [];
+
+  function resize() {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  for (let i = 0; i < 85; i++) {
+    flakes.push({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      r: Math.random() * 2.5 + 1,
+      speed: Math.random() * 1 + 0.4,
+      drift: Math.random() * 0.6 - 0.3
+    });
+  }
+
+  function burstSnow() {
+    flakes.forEach(f => f.speed *= 1.6);
+    setTimeout(() => flakes.forEach(f => f.speed /= 1.6), 1500);
+  }
+
+  function drawSnow() {
+    ctx.clearRect(0, 0, width, height);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+    ctx.beginPath();
+    for (const f of flakes) {
+      ctx.moveTo(f.x, f.y);
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      f.y += f.speed;
+      f.x += f.drift;
+      if (f.y > height) { f.y = -5; f.x = Math.random() * width; }
+      if (f.x > width) f.x = 0;
+      if (f.x < 0) f.x = width;
+    }
+    ctx.fill();
+    requestAnimationFrame(drawSnow);
+  }
+  drawSnow();
+</script>
+</body>
+</html>
